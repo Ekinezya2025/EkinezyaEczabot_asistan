@@ -36,7 +36,8 @@ cd [proje-klasör-adı]
 python -m venv venv
 ```
 
-Sanal ortamı etkinleştirme
+
+### 2. Sanal ortamı etkinleştirme
 Windows:
 ```bash
 .\venv\Scripts\activate
@@ -47,7 +48,8 @@ source venv/bin/activate
 ```
 
 
-Gerekli kütüphaneleri yükleme
+
+### 3. Projeyi KlonlamaGerekli kütüphaneleri yükleme
 ```bash
 pip install -r requirements.txt
 ```

@@ -1,0 +1,12 @@
+# Python'a özel dosyalar
+__pycache__/
+*.pyc
+
+# Sanal ortam
+venv/
+
+# Büyük Model/Veri Önbellekleri
+*.log
+*.zip
+*.tar
+huggingface_cache/

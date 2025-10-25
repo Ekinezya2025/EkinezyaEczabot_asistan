@@ -49,7 +49,7 @@ source venv/bin/activate
 
 
 
-### 3. Projeyi KlonlamaGerekli kütüphaneleri yükleme
+### 3. Gerekli kütüphaneleri yükleme
 ```bash
 pip install -r requirements.txt
 ```

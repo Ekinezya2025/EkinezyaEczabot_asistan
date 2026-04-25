@@ -9,9 +9,9 @@ body {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    height: 100vh;
-    overflow: hidden;
+    justify-content: flex-start;
+    min-height: 100vh;
+    overflow: auto;
     cursor: default;
 }
 /* Navbar stili */
@@ -163,14 +163,13 @@ body {
     flex-direction: column;
     
     /* YENİLİK: Esnek genişlik ve yükseklik ayarı */
-    min-height: calc(100vh - 60px); /* Navbar altından itibaren en az ekran yüksekliği */
     width: 90%; /* Başlangıçta %90 genişlik */
     max-width: 600px; /* 60vh yerine sabit bir max-width verilebilir */
     
     padding: 20px 20px; /* Üst/Alt padding ekledik */
     text-align: center;
     background-color: #FEFFFA;
-    margin-top: 60px; /* Navbar altından başla */
+    margin-top: 80px; /* Navbar altından başla */
 }
 
 .intro-header h1 {
@@ -285,4 +284,74 @@ body {
         width: 25px;
         height: 25px;
     }
+}
+
+/* Project Section */
+.project-section {
+    width: 90%;
+    max-width: 800px;
+    margin: 10px auto;
+    padding: 20px;
+    background-color: #FEFFFA;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.project-section h2 {
+    color: #B96076;
+    font-size: 32px;
+    margin-bottom: 20px;
+}
+
+.project-section p {
+    font-size: 18px;
+    color: #673b61;
+    line-height: 1.6;
+}
+
+/* Contact Section */
+.contact-section {
+    width: 90%;
+    max-width: 800px;
+    margin: 10px auto 40px;
+    padding: 20px;
+    background-color: #FEFFFA;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.contact-section h2 {
+    color: #B96076;
+    font-size: 32px;
+    margin-bottom: 20px;
+}
+
+.contact-section p {
+    font-size: 18px;
+    color: #673b61;
+    margin-bottom: 20px;
+}
+
+.contact-section ul {
+    list-style: none;
+    padding: 0;
+}
+
+.contact-section li {
+    font-size: 18px;
+    color: #673b61;
+    margin: 10px 0;
+}
+
+.contact-section i {
+    margin-right: 10px;
+    color: #B96076;
 }

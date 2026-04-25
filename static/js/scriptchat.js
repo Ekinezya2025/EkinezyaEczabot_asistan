@@ -1,4 +1,13 @@
 let isTtsEnabled = true;
+let selectedDrug = null;
+
+document.getElementById("new-drug-btn").addEventListener("click", function() {
+    selectedDrug = null;
+    const chatBox = document.getElementById("chat-box");
+    chatBox.innerHTML += `<div class="message bot-message">Tamam, hangi ilaç hakkında bilgi almak istiyorsunuz?</div>`;
+    chatBox.scrollTop = chatBox.scrollHeight;
+});
+
 document.getElementById("send-btn").addEventListener("click", function() {
     const userInputElement = document.getElementById("user-input");
     const userInput = userInputElement.value.trim();
@@ -11,7 +20,23 @@ document.getElementById("send-btn").addEventListener("click", function() {
     chatBox.innerHTML += `<div class="message user-message">${userInput}</div>`;
     chatBox.scrollTop = chatBox.scrollHeight;
 
-    
+    if (selectedDrug === null) {
+        selectedDrug = userInput;
+        userInputElement.value = "";
+        chatBox.innerHTML += `<div class="message bot-message">Tamam, ${selectedDrug} hakkında sorularınızı sorun.</div>`;
+        chatBox.scrollTop = chatBox.scrollHeight;
+        return;
+    }
+
+    // Yeni ilaç seçimi için kontrol
+    if (userInput.toLowerCase() === "yeni ilaç") {
+        selectedDrug = null;
+        userInputElement.value = "";
+        chatBox.innerHTML += `<div class="message bot-message">Tamam, hangi ilaç hakkında bilgi almak istiyorsunuz?</div>`;
+        chatBox.scrollTop = chatBox.scrollHeight;
+        return;
+    }
+
     const NO_INFO_MESSAGE_TR = "Üzgünüm, bu soruya yanıt verebilecek bir bilgi, sağlanan ilaç broşürü metinleri (context) arasında bulunmamaktadır.";
 
     // YENİ: Gösterge HTML'ini tanımla (Dinamik olarak eklenecek)
@@ -34,10 +59,12 @@ document.getElementById("send-btn").addEventListener("click", function() {
     // Gösterge elementine DOM üzerinden tekrar eriş (Çünkü innerHTML ile yeniden oluşturuldu)
     const typingIndicator = document.getElementById("typing-indicator"); 
 
+    const query = selectedDrug + " " + userInput;
+
     fetch("/chat", {
         method: "POST",
         headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({message: userInput})
+        body: JSON.stringify({message: query})
     })
     .then(res => res.json())
     .then(data => {

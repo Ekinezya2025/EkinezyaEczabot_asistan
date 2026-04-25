@@ -49,7 +49,7 @@ def initialize_rag_pipeline():
     # LLM
     llm = HuggingFaceEndpoint(
         repo_id=LLM_REPO_ID,  
-        task="text-generation",
+        task="conversational",
         max_new_tokens=256,
         do_sample=False,
         repetition_penalty=1.03,

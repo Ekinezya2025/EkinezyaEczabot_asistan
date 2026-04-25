@@ -24,7 +24,7 @@
             <ul>
                 <li><a href="{{ url_for('index') }}">Anasayfa</a></li>
                 <li><a href="{{ url_for('about') }}">Hakkımızda</a></li>
-                <li><a href="{{ url_for('chat') }}">Projemiz</a></li>
+                <li><a href="{{ url_for('chat') }}">Eczabot</a></li>
             </ul>
         </nav>
            <div class="nav-right">
@@ -36,12 +36,29 @@
     <div id="home" class="section home-section">
         <div class="intro-container">
             <header class="intro-header">
-                <h1>Medikal Asistan</h1>
-                <p>Size medikal konularda hızlı ve güvenilir bilgi sunan asistanınız.</p>
+                <h1>Hakkımızda</h1>
+                <p>Ekinezya olarak, sağlık ve teknolojiyi bir araya getirerek kullanıcılarımıza güvenilir medikal bilgiler sunuyoruz.</p>
             </header>
-            <div class="start-button">
-                <a href="{{ url_for('chat') }}" class="button">Başla</a>
-            </div>
+        </div>
+    </div>
+
+    <div id="project" class="section project-section">
+        <div class="content-container">
+            <h2>Eczabot Projesi</h2>
+            <p>Eczabot, kullanıcıların ilaçlar hakkında sorularını yanıtlayan akıllı bir chatbot uygulamasıdır. Kullanıcılar önce hangi ilaç hakkında bilgi almak istediklerini belirtir, ardından o ilaca özel sorular sorabilirler. Sistem, ilaç prospektüslerinden bilgi çekerek doğru ve güvenilir yanıtlar verir.</p>
+            <p>Proje, LangChain ve Qdrant kullanarak RAG (Retrieval-Augmented Generation) teknolojisi ile geliştirilmiştir. HuggingFace modelleri ile doğal dil işleme gerçekleştirilir.</p>
+        </div>
+    </div>
+
+    <div id="contact" class="section contact-section">
+        <div class="content-container">
+            <h2>İletişim</h2>
+            <p>Bizimle iletişime geçmek için:</p>
+            <ul>
+                <li><i class="fas fa-envelope"></i> Email: info@ekinezya.com</li>
+                <li><i class="fas fa-phone"></i> Telefon: +90 123 456 7890</li>
+                <li><i class="fas fa-map-marker-alt"></i> Adres: İstanbul, Türkiye</li>
+            </ul>
         </div>
     </div>
     <script src="{{ url_for('static', filename='js/scriptabout.js') }}"></script>

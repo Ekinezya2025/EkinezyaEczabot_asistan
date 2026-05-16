@@ -6,61 +6,23 @@
     <title>Hoşgeldiniz</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/styleabout.css') }}" />
     <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet" />
-    
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    
-
-   
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
 </head>
 <body>
-    
-    <header class="navbar">
-        <div class="logo-container">
-            <img src="{{ url_for('static', filename='images/logo.jpg') }}" alt="Ekinezya Logo" class="logo" />
-            
-            <h1 class="title">Ekinezya</h1>
-        </div>
-        <nav id = "main-nav">
-            <ul>
-                <li><a href="{{ url_for('index') }}">Anasayfa</a></li>
-                <li><a href="{{ url_for('about') }}">Hakkımızda</a></li>
-                <li><a href="{{ url_for('chat') }}">Eczabot</a></li>
-            </ul>
-        </nav>
-           <div class="nav-right">
-        <button id="menu-toggle" class="menu-icon">
-            <i class="fas fa-bars"></i> </button>
-    </div> 
-        
-    </header>
-    <div id="home" class="section home-section">
-        <div class="intro-container">
-            <header class="intro-header">
-                <h1>Hakkımızda</h1>
-                <p>Ekinezya olarak, sağlık ve teknolojiyi bir araya getirerek kullanıcılarımıza güvenilir medikal bilgiler sunuyoruz.</p>
-            </header>
-        </div>
-    </div>
-
-    <div id="project" class="section project-section">
-        <div class="content-container">
-            <h2>Eczabot Projesi</h2>
-            <p>Eczabot, kullanıcıların ilaçlar hakkında sorularını yanıtlayan akıllı bir chatbot uygulamasıdır. Kullanıcılar önce hangi ilaç hakkında bilgi almak istediklerini belirtir, ardından o ilaca özel sorular sorabilirler. Sistem, ilaç prospektüslerinden bilgi çekerek doğru ve güvenilir yanıtlar verir.</p>
-            <p>Proje, LangChain ve Qdrant kullanarak RAG (Retrieval-Augmented Generation) teknolojisi ile geliştirilmiştir. HuggingFace modelleri ile doğal dil işleme gerçekleştirilir.</p>
-        </div>
-    </div>
-
-    <div id="contact" class="section contact-section">
-        <div class="content-container">
-            <h2>İletişim</h2>
-            <p>Bizimle iletişime geçmek için:</p>
-            <ul>
-                <li><i class="fas fa-envelope"></i> Email: info@ekinezya.com</li>
-                <li><i class="fas fa-phone"></i> Telefon: +90 123 456 7890</li>
-                <li><i class="fas fa-map-marker-alt"></i> Adres: İstanbul, Türkiye</li>
-            </ul>
-        </div>
-    </div>
-    <script src="{{ url_for('static', filename='js/scriptabout.js') }}"></script>
+    <div id="root"></div>
+    <script>
+        window.APP_CONFIG = {
+            logoUrl: "{{ url_for('static', filename='images/logo.jpg') }}",
+            routes: {
+                index: "{{ url_for('index') }}",
+                about: "{{ url_for('about') }}",
+                chat: "{{ url_for('chat') }}"
+            }
+        };
+    </script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="{{ url_for('static', filename='js/react-common.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/react-about.js') }}"></script>
 </body>
 </html>

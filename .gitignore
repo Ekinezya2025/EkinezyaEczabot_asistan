@@ -10,3 +10,5 @@ venv/
 *.zip
 *.tar
 huggingface_cache/
+
+.env

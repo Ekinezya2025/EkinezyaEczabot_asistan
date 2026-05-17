@@ -1,6 +1,7 @@
 # Python'a özel dosyalar
 __pycache__/
 *.pyc
+.env
 
 # Sanal ortam
 venv/
@@ -10,3 +11,4 @@ venv/
 *.zip
 *.tar
 huggingface_cache/
+static/voice_runtime/

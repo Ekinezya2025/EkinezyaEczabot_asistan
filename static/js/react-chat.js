@@ -4,7 +4,7 @@
     const root = ReactDOM.createRoot(document.getElementById("root"));
     const noInfoMessage = "Üzgünüm, bu soruya yanıt verebilecek bir bilgi, sağlanan ilaç broşürü metinleri (context) arasında bulunmamaktadır.";
 
-    function speak(text, isEnabled) {
+    function speakWithBrowser(text, isEnabled) {
         if (!isEnabled || !("speechSynthesis" in window)) {
             return;
         }
@@ -15,6 +15,20 @@
         speech.rate = 1.0;
         speech.pitch = 1.0;
         window.speechSynthesis.speak(speech);
+    }
+
+    function playAnswerAudio(audioUrl, fallbackText, isEnabled) {
+        if (!isEnabled) {
+            return;
+        }
+
+        if (audioUrl) {
+            const audio = new Audio(`${audioUrl}?t=${Date.now()}`);
+            audio.play().catch(() => speakWithBrowser(fallbackText, isEnabled));
+            return;
+        }
+
+        speakWithBrowser(fallbackText, isEnabled);
     }
 
     function TypingIndicator() {
@@ -54,9 +68,13 @@
         const [isLoading, setIsLoading] = useState(false);
         const [isTtsEnabled, setIsTtsEnabled] = useState(true);
         const [isListening, setIsListening] = useState(false);
-        const [speechSupported, setSpeechSupported] = useState(false);
+        const [voiceSupported, setVoiceSupported] = useState(false);
+        const [voiceMode, setVoiceMode] = useState("none");
         const chatBoxRef = useRef(null);
         const recognitionRef = useRef(null);
+        const mediaRecorderRef = useRef(null);
+        const mediaStreamRef = useRef(null);
+        const mediaChunksRef = useRef([]);
         const sendMessageRef = useRef(null);
         const nextId = useRef(2);
 
@@ -70,6 +88,19 @@
             }
         }, [messages, isLoading]);
 
+        function renderBotPayload(data) {
+            const answer = data.answer || data.reply || "Yanıt alınamadı.";
+            const firstSource = data.sources && data.sources.length > 0 ? data.sources[0] : null;
+            const shouldShowSource = firstSource && !answer.trim().startsWith(noInfoMessage);
+
+            addMessage({
+                sender: "bot",
+                text: answer,
+                source: shouldShowSource ? firstSource : null
+            });
+            playAnswerAudio(data.audio_url, answer, isTtsEnabled);
+        }
+
         function sendMessage(rawValue) {
             const userInput = (rawValue || input).trim();
             if (!userInput || isLoading) {
@@ -81,33 +112,30 @@
 
             if (selectedDrug === null) {
                 setSelectedDrug(userInput);
-                addMessage({ sender: "bot", text: `Tamam, ${userInput} hakkında sorularınızı sorun.` });
+                const prompt = `Tamam, ${userInput} hakkında sorularınızı sorun.`;
+                addMessage({ sender: "bot", text: prompt });
+                speakWithBrowser(prompt, isTtsEnabled);
                 return;
             }
 
             if (userInput.toLocaleLowerCase("tr-TR") === "yeni ilaç") {
                 setSelectedDrug(null);
-                addMessage({ sender: "bot", text: "Tamam, hangi ilaç hakkında bilgi almak istiyorsunuz?" });
+                const prompt = "Tamam, hangi ilaç hakkında bilgi almak istiyorsunuz?";
+                addMessage({ sender: "bot", text: prompt });
+                speakWithBrowser(prompt, isTtsEnabled);
                 return;
             }
 
             setIsLoading(true);
-            fetch("/chat", {
+            fetch("/api/text-chat", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ message: `${selectedDrug} ${userInput}` })
+                body: JSON.stringify({ question: `${selectedDrug} ${userInput}` })
             })
                 .then((response) => response.json())
                 .then((data) => {
-                    if (data.status === "success" && data.reply) {
-                        const firstSource = data.sources && data.sources.length > 0 ? data.sources[0] : null;
-                        const shouldShowSource = firstSource && !data.reply.trim().startsWith(noInfoMessage);
-                        addMessage({
-                            sender: "bot",
-                            text: data.reply,
-                            source: shouldShowSource ? firstSource : null
-                        });
-                        speak(data.reply, isTtsEnabled);
+                    if (data.status === "success" && (data.answer || data.reply)) {
+                        renderBotPayload(data);
                         return;
                     }
 
@@ -124,40 +152,127 @@
         useEffect(() => {
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
-            if (!SpeechRecognition) {
-                setSpeechSupported(false);
-                return undefined;
+            if (SpeechRecognition) {
+                const recognition = new SpeechRecognition();
+                recognition.continuous = false;
+                recognition.lang = "tr-TR";
+                recognition.interimResults = false;
+                recognition.onresult = (event) => {
+                    const transcript = event.results[0][0].transcript;
+                    if (transcript.trim() && sendMessageRef.current) {
+                        sendMessageRef.current(transcript);
+                    }
+                };
+                recognition.onend = () => setIsListening(false);
+                recognition.onerror = () => {
+                    setIsListening(false);
+                    window.speechSynthesis.cancel();
+                    addMessage({ sender: "bot", text: "Sesli giriş sırasında bir hata oluştu. Lütfen tekrar deneyin.", error: true });
+                };
+
+                recognitionRef.current = recognition;
+                setVoiceMode("speech-recognition");
+                setVoiceSupported(true);
+                return () => {
+                    recognition.onresult = null;
+                    recognition.onend = null;
+                    recognition.onerror = null;
+                };
             }
 
-            const recognition = new SpeechRecognition();
-            recognition.continuous = false;
-            recognition.lang = "tr-TR";
-            recognition.interimResults = false;
-            recognition.onresult = (event) => {
-                const transcript = event.results[0][0].transcript;
-                if (transcript.trim() && sendMessageRef.current) {
-                    sendMessageRef.current(transcript);
-                }
-            };
-            recognition.onend = () => setIsListening(false);
-            recognition.onerror = () => {
-                setIsListening(false);
-                window.speechSynthesis.cancel();
-                addMessage({ sender: "bot", text: "Sesli giriş sırasında bir hata oluştu. Lütfen tekrar deneyin.", error: true });
-            };
+            if (navigator.mediaDevices && window.MediaRecorder) {
+                setVoiceMode("media-recorder");
+                setVoiceSupported(true);
+            }
 
-            recognitionRef.current = recognition;
-            setSpeechSupported(true);
-            return () => {
-                recognition.onresult = null;
-                recognition.onend = null;
-                recognition.onerror = null;
-            };
+            return undefined;
         }, []);
+
+        async function uploadRecordedAudio(blob) {
+            if (!blob || blob.size === 0) {
+                addMessage({ sender: "bot", text: "Ses kaydı boş görünüyor. Lütfen tekrar deneyin.", error: true });
+                return;
+            }
+
+            setIsLoading(true);
+            const formData = new FormData();
+            formData.append("audio", new File([blob], "input.webm", { type: blob.type || "audio/webm" }));
+            if (selectedDrug) {
+                formData.append("selected_drug", selectedDrug);
+            }
+
+            try {
+                const response = await fetch("/api/voice-chat", {
+                    method: "POST",
+                    body: formData
+                });
+                const data = await response.json();
+
+                if (data.status === "success") {
+                    if (data.transcript) {
+                        addMessage({ sender: "user", text: data.transcript });
+                    }
+                    renderBotPayload(data);
+                } else {
+                    addMessage({ sender: "bot", text: data.reply || "Ses işlenemedi.", error: true });
+                }
+            } catch (error) {
+                addMessage({ sender: "bot", text: "Ses sunucuya gönderilemedi.", error: true });
+            } finally {
+                setIsLoading(false);
+            }
+        }
+
+        async function startMediaRecording() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const candidates = [
+                    "audio/webm;codecs=opus",
+                    "audio/webm",
+                    "audio/ogg;codecs=opus",
+                    "audio/ogg",
+                    "audio/mp4"
+                ];
+                const mimeType = candidates.find((candidate) => MediaRecorder.isTypeSupported(candidate)) || "";
+                const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+
+                mediaChunksRef.current = [];
+                recorder.ondataavailable = (event) => {
+                    if (event.data && event.data.size > 0) {
+                        mediaChunksRef.current.push(event.data);
+                    }
+                };
+                recorder.onstop = () => {
+                    const blobType = mimeType || mediaChunksRef.current[0]?.type || "audio/webm";
+                    const blob = new Blob(mediaChunksRef.current, { type: blobType });
+                    stream.getTracks().forEach((track) => track.stop());
+                    mediaStreamRef.current = null;
+                    mediaRecorderRef.current = null;
+                    setIsListening(false);
+                    uploadRecordedAudio(blob);
+                };
+
+                mediaStreamRef.current = stream;
+                mediaRecorderRef.current = recorder;
+                recorder.start();
+                setIsListening(true);
+            } catch (error) {
+                setIsListening(false);
+                addMessage({ sender: "bot", text: "Mikrofon başlatılamadı. Tarayıcı izinlerini kontrol edin.", error: true });
+            }
+        }
+
+        function stopMediaRecording() {
+            if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
+                mediaRecorderRef.current.stop();
+            }
+        }
 
         function resetDrug() {
             setSelectedDrug(null);
-            addMessage({ sender: "bot", text: "Tamam, hangi ilaç hakkında bilgi almak istiyorsunuz?" });
+            const prompt = "Tamam, hangi ilaç hakkında bilgi almak istiyorsunuz?";
+            addMessage({ sender: "bot", text: prompt });
+            speakWithBrowser(prompt, isTtsEnabled);
         }
 
         function toggleTts() {
@@ -170,17 +285,29 @@
         }
 
         function toggleMic() {
-            if (!recognitionRef.current || isLoading) {
+            if (isLoading || !voiceSupported) {
                 return;
             }
 
-            if (isListening) {
-                recognitionRef.current.stop();
+            if (voiceMode === "speech-recognition" && recognitionRef.current) {
+                if (isListening) {
+                    recognitionRef.current.stop();
+                    return;
+                }
+
+                recognitionRef.current.start();
+                setIsListening(true);
                 return;
             }
 
-            recognitionRef.current.start();
-            setIsListening(true);
+            if (voiceMode === "media-recorder") {
+                if (isListening) {
+                    stopMediaRecording();
+                    return;
+                }
+
+                startMediaRecording();
+            }
         }
 
         return h(React.Fragment, null,
@@ -215,10 +342,10 @@
                                     type: "button",
                                     onClick: toggleTts
                                 }, Icon(isTtsEnabled ? "fa-volume-up" : "fa-volume-off")),
-                                speechSupported && h("button", {
+                                voiceSupported && h("button", {
                                     id: "mic-btn",
                                     className: `icon-button${isListening ? " recording" : ""}`,
-                                    title: isListening ? "Dinleniyor... Konuşmayı bitir." : "Sesli giriş",
+                                    title: isListening ? "Dinleniyor... Bitirmek için tıklayın." : "Sesli giriş",
                                     type: "button",
                                     onClick: toggleMic
                                 }, Icon("fa-microphone"))
